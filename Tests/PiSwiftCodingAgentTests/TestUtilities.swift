@@ -139,7 +139,7 @@ func createTestSession(options: TestSessionOptions = TestSessionOptions()) -> Te
     try? FileManager.default.createDirectory(atPath: tempDir, withIntermediateDirectories: true)
 
     let apiKey = options.apiKey ?? API_KEY
-    let model = options.model ?? getModel(provider: .anthropic, modelId: "claude-sonnet-4-5")
+    let model = options.model ?? getModel(provider: .anthropic, modelId: "claude-sonnet-4-6")
     let thinkingLevel: AgentThinkingLevel = options.thinkingLevel ?? .off
     let agent = Agent(AgentOptions(
         initialState: AgentState(

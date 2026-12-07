@@ -232,11 +232,15 @@ Template body supports `$1`, `$2`, `$ARGUMENTS`, and `$@` substitutions.
 
 ## Default model priority
 
-When no model is selected, the default fallback order is:
-1. anthropic: `claude-sonnet-4-5`
-2. openai: `gpt-5.2`
-3. openai-codex: `gpt-5.2-codex`
-4. opencode: `claude-opus-4-5`
+When no model is selected, `selectDefaultModel` walks `defaultModelPerProvider` in `Sources/PiSwiftCodingAgent/Core/SDK.swift` and takes the first entry whose model is available and has credentials. The table is the one in upstream v1.8.0 (`packages/coding-agent/src/core/model-resolver.ts`), in the same order, so it starts with:
+1. amazon-bedrock: `us.anthropic.claude-opus-5-5`
+2. ant-ling: `Ling-3.1-flash`
+3. anthropic: `claude-opus-5-5`
+4. openai: `gpt-6.2-sol`
+5. azure: `gpt-6.2-sol`
+6. openai-codex: `gpt-6.2-sol`
+
+The remaining providers follow in the source. The upstream entries for `radius` and `qwen-token-plan-individual-cn` are left out, because PiSwift has no such providers. `Scripts/default-models/generate-default-models-fixture.mjs` regenerates the test fixture from the upstream tag.
 
 ## Model catalog
 
@@ -247,8 +251,34 @@ cd PiSwift
 node Scripts/generate-ai-catalogs.js
 ```
 
-It needs `../pi-mono` checked out at the pinned revision, now `6fb2e7815`.
-It writes `Sources/PiSwiftAI/ModelsData.swift`, `ImageModelsData.swift`,
+It needs `../pi-mono` checked out at the pinned revision, now `867444aa6`
+(tag v1.8.0). The provider data files of pi-mono (`packages/ai/src/providers/data/`)
+are not in git, so produce them offline from the catalog that pi-mono pins in
+`nix/model-catalog.json`:
+
+```sh
+cd ../pi-mono
+REV=$(node -p 'require("./nix/model-catalog.json").revision')
+curl -fsS -D /tmp/models.headers -o /tmp/models.all.json "https://pi.dev/api/models/revisions/$REV?types=chat,image,classifier"
+echo "$REV" # must equal "sha256-" followed by `shasum -a 256 /tmp/models.all.json`
+node packages/ai/scripts/hydrate-model-catalog.ts /tmp/models.all.json
+cd ../PiSwift
+PI_MODEL_CATALOG_LAST_MODIFIED=$(grep -i '^last-modified:' /tmp/models.headers | cut -d' ' -f2- | tr -d '\r') \
+  node Scripts/generate-ai-catalogs.js
+```
+
+The hydrated data has no generation time (upstream writes the stamp 1970), so
+the script takes the `Last-Modified` header of the revision as the time of the
+catalog, and fails without it. The catalog refresh compares pi.dev catalogs
+with this time. For the pinned revision `sha256-b7931392251e02041c4bfcdd20ef30147a123104a3ec553a446a13f1b0c125a2`
+the value to pass is `Thu, 03 Dec 2026 11:57:12 GMT` (the script stores it as
+1796299032).
+
+Do not run `npm run hydrate-model-data`: it reads live sources, so its output
+changes from day to day. The 2026-10-27 catalog came from another snapshot
+and cannot be reproduced.
+
+The script writes `Sources/PiSwiftAI/ModelsData.swift`, `ImageModelsData.swift`,
 `ClassifierModelsData.swift`, and the `upstream-*.generated.json` fixtures in
 `Tests/PiSwiftAITests/Resources/`. Do not edit these files by hand. At the
 pinned revision, the output must be identical to the committed files. When
@@ -258,6 +288,15 @@ you move the pin, record the new revision here.
 names. The corrections apply to the built-in catalog and to the pi.dev catalog
 overlay. Names from `models.json` are not changed. See
 `Scripts/model-name-audit.md` for the decisions and sources.
+
+### Known gaps against upstream v1.8.0
+
+- The compat field `requiresNonNullAssistantContent` is dropped (4 cloudflare-workers-ai models). Upstream sends an empty string as the content of assistant messages that only hold tool calls. PiSwift sends none, so a turn after a tool call on those models may be rejected.
+- The compat field `supportsReasoningReplay: false` is dropped (6 Bedrock Kimi K3 and K3.1 models). PiSwift does not replay plain reasoning to non-Claude Bedrock models, but still replays redacted reasoning to them.
+- The image prices `imageOutput` and `perImage` are dropped, so image tokens are priced at the text rate.
+- The 56 OpenRouter image models that need `POST /images` are not in the catalog. The 12 that use chat completions are. They return when the `/images` endpoint is ported.
+- The provider `qwen-token-plan-individual-cn` is not exposed, and `radius` is not supported.
+- The remote pi.dev catalog overlay has no such skip. It accepts remote `openrouter-images` entries, which now need `POST /images`, and sends them to chat completions. It skips remote `openrouter-chat-images` entries, because the API name is unknown to PiSwift.
 
 ## Provider request payloads
 

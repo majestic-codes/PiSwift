@@ -3120,9 +3120,11 @@ private func withCleanBedrockEnv(_ work: @Sendable () async -> Void) async {
     )
     #expect(supportsXhigh(model: opus))
 
-    let togetherDeepSeek = getModel(provider: .together, modelId: "deepseek-ai/DeepSeek-V4-Pro-0813") // v1.0.1 catalog
-    #expect(supportsXhigh(model: togetherDeepSeek))
-    #expect(mappedThinkingLevel(model: togetherDeepSeek, level: .xhigh) == "max")
+    // v1.8.0: no catalog model maps xhigh to max any more (DeepSeek models use the max level). Together's
+    // DeepSeek V4.1 Flash only has the Together thinking toggle, so xhigh is unsupported there.
+    let togetherDeepSeek = getModel(provider: .together, modelId: "deepseek-ai/DeepSeek-V4.1-Flash")
+    #expect(!supportsXhigh(model: togetherDeepSeek))
+    #expect(mappedThinkingLevel(model: togetherDeepSeek, level: .xhigh) == nil)
 
     let staleDeepSeek = Model(
         id: "deepseek-ai/DeepSeek-V4-Pro",
@@ -6294,7 +6296,7 @@ struct ApiRegistryTests {
     #expect(completions.cacheRetention == .short)
     #expect(completions.sessionId == "session-1")
 
-    let anthropic = getModel(provider: .anthropic, modelId: "claude-sonnet-4-5")
+    let anthropic = getModel(provider: .anthropic, modelId: "claude-sonnet-4-6")
     let anthropicOptions = mapAnthropicSimpleOptions(model: anthropic, context: normalizeContext(Context(messages: [.user(UserMessage(content: .text("hello")))])), options: options, apiKey: "key")
     #expect(anthropicOptions.timeoutMs == 2345)
     #expect(anthropicOptions.maxRetries == 2)
@@ -6331,7 +6333,7 @@ struct ApiRegistryTests {
     #expect(smallOptions.promptMode == nil)
     #expect(smallOptions.reasoningEffort == "high")
 
-    let medium = getModel(provider: .mistral, modelId: "mistral-medium-3.5")
+    let medium = getModel(provider: .mistral, modelId: "mistral-medium-2604")
     let mediumOptions = mapMistralSimpleOptions(model: medium, options: SimpleStreamOptions(reasoning: .high), apiKey: "key")
     #expect(mediumOptions.promptMode == nil)
     #expect(mediumOptions.reasoningEffort == "high")
@@ -6387,7 +6389,7 @@ struct ApiRegistryTests {
             MockURLProtocol.requestHandler.withLock { $0 = nil }
         }
 
-        let model = getModel(provider: .mistral, modelId: "mistral-medium-3.5")
+        let model = getModel(provider: .mistral, modelId: "mistral-medium-2604")
         let mapped = mapMistralSimpleOptions(
             model: model,
             options: SimpleStreamOptions(reasoning: .high, maxRetries: 1),
@@ -6505,8 +6507,10 @@ struct ApiRegistryTests {
     #expect(getProviders().count == 40)
     #expect(!getProviders().contains(.typesafe))
     #expect(getBuiltinProviders().contains(.typesafe))
-    #expect(allModels.count == 1566) // v1.4.0 catalog
-    #expect(compared == 1566) // v1.4.0 catalog
+    // v1.8.0 catalog: 1626 models in 42 providers. The 13 models of qwen-token-plan-individual-cn are not listed
+    // because KnownProvider has no case for it.
+    #expect(allModels.count == 1613)
+    #expect(compared == 1626)
     #expect(getProviders().contains(.antLing))
     #expect(getProviders().contains(.nvidia))
     #expect(getProviders().contains(.moonshotai))
@@ -6524,11 +6528,14 @@ struct ApiRegistryTests {
     #expect(getProviders().contains(.xiaomiTokenPlanSgp))
     #expect(getProviders().contains(.zaiCodingCn))
 
-    let antLing = getModel(provider: .antLing, modelId: "Ring-2.6-1T")
-    #expect(antLing.compat?.thinkingFormat == .antLing)
-    #expect(antLing.thinkingLevelMap?[.xhigh] == "xhigh")
+    // v1.8.0: Ant Ling's Ling 3.x models replace Ring 2.6. Thinking is off or high, sent with the DeepSeek format
+    // (pi-ai CHANGELOG 1.5.0: "ant-ling" remains a deprecated alias of "deepseek").
+    let antLing = getModel(provider: .antLing, modelId: "Ling-3.1-flash")
+    #expect(antLing.compat?.thinkingFormat == .deepseek)
+    #expect(antLing.thinkingLevelMap?[.off] == "off")
+    #expect(antLing.thinkingLevelMap?[.high] == "high")
 
-    let together = getModel(provider: .together, modelId: "MiniMaxAI/MiniMax-M3")
+    let together = getModel(provider: .together, modelId: "MiniMaxAI/MiniMax-M3.1-Flash")
     #expect(together.compat?.thinkingFormat == .together)
     #expect(together.input == [.text, .image])
 }
@@ -6562,8 +6569,8 @@ struct ApiRegistryTests {
     let providers = getImageProviders()
     let models = getImageModels(provider: .openrouter)
     #expect(providers == [.openrouter])
-    #expect(models.count == 63) // v1.3.0 catalog
-    #expect(compared == 63) // v1.3.0 catalog
+    #expect(models.count == 12) // v1.8.0 catalog: the 12 openrouter-chat-images models. The 56 /images models are left out.
+    #expect(compared == 12) // v1.8.0 catalog
 
     let model = getImageModel(provider: .openrouter, modelId: "google/gemini-3-pro-image-preview")
     #expect(model.api == .openrouterImages)
@@ -6577,8 +6584,8 @@ struct ApiRegistryTests {
     let upstream = try loadJSONResource("upstream-classifier-models.generated")
     #expect(Set(ClassifierModelsData.keys) == Set(upstream.keys))
     #expect(ClassifierModelsData.mapValues(\.count) == [
-        "cloudflare-workers-ai": 5, "openai": 1, "opencode": 2,
-        "openrouter": 30, "typesafe": 1, "vercel-ai-gateway": 14,
+        "baseten": 5, "cloudflare-workers-ai": 5, "github-copilot": 2, "openai": 1, "opencode": 5,
+        "opencode-go": 3, "openrouter": 48, "typesafe": 1, "vercel-ai-gateway": 27,
     ])
     #expect(Set(ClassifierModelsData["cloudflare-workers-ai"]?.keys.map { $0 } ?? []) == Set([
         "@cf/cloudflare/clef", "@cf/cloudflare/clef-flash", "@cf/cloudflare/clef-omni",
@@ -6604,7 +6611,7 @@ struct ApiRegistryTests {
             switch provider {
             case "cloudflare-workers-ai":
                 expectedCompat = SystemOneCompat(imageInput: modelId.hasPrefix("@cf/cloudflare/clef") ? .images : .assets)
-            case "openrouter":
+            case "baseten", "opencode", "opencode-go", "openrouter":
                 expectedCompat = SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
             case "typesafe":
                 expectedCompat = SystemOneCompat(imageInput: .assets, sendImageOptInHeader: true)
@@ -6617,7 +6624,7 @@ struct ApiRegistryTests {
             compared += 1
         }
     }
-    #expect(compared == 53) // v1.4.0 catalog
+    #expect(compared == 97) // v1.8.0 catalog
     #expect(getClassifierModel(provider: "typesafe", modelId: "jev-latest")?.api == .typesafeSystemOne)
     #expect(getClassifierModel(provider: "cloudflare-workers-ai", modelId: "typesafe/jev")?.contextWindow == 32000)
 }

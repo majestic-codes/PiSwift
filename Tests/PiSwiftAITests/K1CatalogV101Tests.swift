@@ -117,10 +117,11 @@ struct K1CatalogV101Tests {
     // Port of the DeepSeek assertions in v1.0.1 together-models.test.ts.
     @Test func togetherDeepSeekReplacement() throws {
         #expect(getModel(provider: "together", modelId: "deepseek-ai/DeepSeek-V4-Pro") == nil)
-        let model = try #require(getModel(provider: "together", modelId: "deepseek-ai/DeepSeek-V4-Pro-0813"))
-        let expected: ThinkingLevelMap = [.minimal: nil, .low: nil, .medium: nil, .high: "high", .xhigh: nil]
+        // v1.8.0 replaces the V4 Pro 0813 model with V4.1 Flash. Same expectations as together-models.test.ts.
+        let model = try #require(getModel(provider: "together", modelId: "deepseek-ai/DeepSeek-V4.1-Flash"))
+        let expected: ThinkingLevelMap = [.minimal: nil, .low: nil, .medium: nil]
         #expect(model.thinkingLevelMap == expected)
-        #expect(model.compat?.supportsReasoningEffort == true)
+        #expect(model.compat?.supportsReasoningEffort == false)
         #expect(model.compat?.thinkingFormat == .together)
     }
 
@@ -157,9 +158,10 @@ struct K1CatalogV101Tests {
     }
 
     @Test func generationTimestampAndProviderCount() {
-        #expect(builtinModelDataGeneratedAt == 1_793_037_618.400) // v1.4.0 hydration, 2026-10-26T18:00:18.400Z
-        #expect(ModelsData.count == 41)
+        // Last-Modified of the pinned pi.dev catalog revision, 2026-12-03T11:57:12Z. The hydrated data has no time of its own.
+        #expect(builtinModelDataGeneratedAt == 1_796_299_032)
+        #expect(ModelsData.count == 42)
         #expect(getProviders().count == 40)
-        #expect(ClassifierModelsData.count == 6)
+        #expect(ClassifierModelsData.count == 9)
     }
 }

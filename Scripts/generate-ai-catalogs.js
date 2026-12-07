@@ -9,17 +9,32 @@ function readUpstreamSource(file) {
   return fs.readFileSync(path.join(upstreamRoot, file), "utf8");
 }
 
-function applyOpenAITopLevelToolsOverride(model) {
-  // Post-tag fix 81d6759fc (#11415): GPT-5.4 and GPT-5.5 need top-level tools.
-  // Remove this override at the next sync when upstream data has the fix.
-  if (model.type !== "chat" || model.api !== "openai-responses" ||
-      !["openai", "opencode"].includes(model.provider) ||
-      !["gpt-5.4", "gpt-5.4-mini", "gpt-5.4-pro", "gpt-5.5"].includes(model.id)) return model;
-  if (model.compat) {
-    delete model.compat.supportsAdditionalTools;
-    delete model.compat.supportsToolSearch;
+// Upstream v1.8.0 prices image output per token (`imageOutput`) and per image (`perImage`).
+// The Swift ModelCost has neither field, so they are dropped from the catalog and the fixtures.
+// What is lost: image output tokens are priced at the text output rate (the cost shows 0 for most image models).
+const UNSUPPORTED_COST_FIELDS = ["imageOutput", "perImage"];
+
+// Upstream v1.8.0 compat fields that the Swift OpenAICompat does not hold and no PiSwift provider reads.
+// What is lost:
+// - requiresNonNullAssistantContent (4 cloudflare-workers-ai models): upstream sends "" instead of null as the
+//   content of assistant messages that only hold tool calls. PiSwift sends nil, so a turn after a tool call on
+//   those models may be rejected.
+// - supportsReasoningReplay: false (6 Bedrock Kimi K3 and K3.1 models): PiSwift does not replay plain reasoning to
+//   non-Claude Bedrock models, but still replays redacted reasoning to them.
+const UNSUPPORTED_COMPAT_FIELDS = ["supportsReasoningReplay", "requiresNonNullAssistantContent"];
+
+function dropUnsupportedCompatFields(entry) {
+  if (!entry.compat) return;
+  for (const field of UNSUPPORTED_COMPAT_FIELDS) delete entry.compat[field];
+}
+
+function dropUnsupportedCostFields(entry, label) {
+  dropUnsupportedCompatFields(entry);
+  if (!entry.cost) return;
+  for (const field of UNSUPPORTED_COST_FIELDS) delete entry.cost[field];
+  for (const key of Object.keys(entry.cost)) {
+    if (!["input", "output", "cacheRead", "cacheWrite", "tiers"].includes(key)) throw new Error(`Unmapped cost field ${label}: ${key}`);
   }
-  return model;
 }
 
 function loadCatalogs() {
@@ -64,7 +79,14 @@ function loadCatalogs() {
         if (entry.provider !== providerId) throw new Error(`Model provider mismatch for ${providerId}/${key}`);
         if (entry.type !== "image" && Object.hasOwn(entry, "output")) throw new Error(`Unexpected output on ${providerId}/${key}`);
         if (entry.type === "image" && !entry.output?.includes("image")) throw new Error(`Image output missing for ${providerId}/${key}`);
-        applyOpenAITopLevelToolsOverride(entry);
+        dropUnsupportedCostFields(entry, `${providerId}/${key}`);
+        // PiSwift's OpenRouter images provider posts to chat/completions, which upstream v1.8.0 calls
+        // openrouter-chat-images, so those models are written under PiSwift's openrouter-images.
+        // Upstream's own openrouter-images posts to POST /images, which PiSwift has not ported. Those models
+        // would be listed and fail on every request, so they are left out (like radius). Remove this skip
+        // when the /images endpoint is ported.
+        if (entry.type === "image" && entry.api === "openrouter-images") continue;
+        if (entry.type === "image" && entry.api === "openrouter-chat-images") entry.api = "openrouter-images";
         (catalogs[entry.type][providerId] ??= {})[entry.id] = entry;
       }
     }
@@ -87,15 +109,27 @@ function loadCatalogs() {
   return catalogs;
 }
 
+// A catalog hydrated from the published pi.dev catalog has no generation time: upstream's
+// hydrate script writes this fixed stamp. The time of the catalog is then the Last-Modified
+// header of the pinned revision, which pi's own refresh logic compares pi.dev catalogs with
+// (coding-agent/src/core/remote-catalog-provider.ts, isNewer). Pass it as
+// PI_MODEL_CATALOG_LAST_MODIFIED, for example "Thu, 03 Dec 2026 11:57:12 GMT".
+const HYDRATION_PLACEHOLDER_GENERATED_AT = "1970-01-01T00:00:00.000Z";
+
 function loadBuiltinModelDataGeneratedAt() {
-  try {
-    const manifestPath = path.join(upstreamRoot, "providers/data/.manifest.json");
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    const milliseconds = Date.parse(manifest.generatedAt);
-    return Number.isNaN(milliseconds) ? undefined : milliseconds / 1000;
-  } catch {
-    return undefined;
+  const manifestPath = path.join(upstreamRoot, "providers/data/.manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  let milliseconds = Date.parse(manifest.generatedAt);
+  if (Number.isNaN(milliseconds)) throw new Error(`Invalid generatedAt in ${manifestPath}`);
+  if (manifest.generatedAt === HYDRATION_PLACEHOLDER_GENERATED_AT) {
+    const lastModified = process.env.PI_MODEL_CATALOG_LAST_MODIFIED;
+    if (!lastModified) {
+      throw new Error("The data was hydrated from the published catalog, which has no generation time. Set PI_MODEL_CATALOG_LAST_MODIFIED to the Last-Modified header of the pinned revision.");
+    }
+    milliseconds = Date.parse(lastModified);
+    if (Number.isNaN(milliseconds)) throw new Error(`Invalid PI_MODEL_CATALOG_LAST_MODIFIED: ${lastModified}`);
   }
+  return milliseconds / 1000;
 }
 
 function sortJsonValue(value) {
@@ -612,7 +646,7 @@ if (require.main === module) {
   }
 }
 
-module.exports = { swiftClassifierModel, applyOpenAITopLevelToolsOverride };
+module.exports = { swiftClassifierModel };
 
 function costLiteral(cost) {
   return cost.tiers?.length

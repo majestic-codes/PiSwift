@@ -116,15 +116,19 @@ private func systemOneModel(api: ClassifierApi = .typesafeSystemOne, provider: S
 }
 
 @Test(.timeLimit(.minutes(1))) func systemOneCatalogRoutesVercelAndOpenCode() async throws {
-    let rows: [(String, String, String)] = [
-        ("vercel-ai-gateway", "typesafe-ai/jev", "https://ai-gateway.vercel.sh/typesafe/v1/systemone"),
-        ("opencode", "jev-1.13", "https://opencode.ai/inference/v1/systemone"),
-        ("opencode", "jev-1.13-free", "https://opencode.ai/inference/v1/systemone")
+    // Rows and URLs follow classifier-models.test.ts at v1.8.0. OpenCode moved to /inference/systemone/v1
+    // and its Jev models have a 64K context.
+    let rows: [(String, String, String, Int)] = [
+        ("vercel-ai-gateway", "typesafe-ai/jev", "https://ai-gateway.vercel.sh/typesafe/v1/systemone", 32_000),
+        ("opencode", "jev-1.13", "https://opencode.ai/inference/systemone/v1/systemone", 64_000),
+        ("opencode", "jev-1.13-free", "https://opencode.ai/inference/systemone/v1/systemone", 64_000),
+        ("opencode-go", "jev-1.14", "https://opencode.ai/inference/go/systemone/v1/systemone", 64_000),
+        ("baseten", "decision-models/baseten-elephant-9b-latest", "https://inference.baseten.co/v1/systemone", 16_384),
     ]
-    for (provider, id, expectedURL) in rows {
+    for (provider, id, expectedURL, contextWindow) in rows {
         let model = try #require(getClassifierModel(provider: provider, modelId: id))
         #expect(model.api == .typesafeSystemOne)
-        #expect(model.contextWindow == 32_000)
+        #expect(model.contextWindow == contextWindow)
         #expect(getModel(provider: provider, modelId: id) == nil)
         let client = SystemOneTestClient([systemOneReply(#"{"answers":{"approved":{"type":"noul","noul":0.8}}}"#)])
         let context = ClassifierContext(state: ["text": AnyCodable("yes")], questions: [

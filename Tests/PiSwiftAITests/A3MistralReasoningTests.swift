@@ -70,11 +70,16 @@ private let a3NoneHighLevels: ThinkingLevelMap = [
 
 @Test func a3MistralCatalogOffersOnlyMappedAPILevels() throws {
     let small = try #require(getModel(provider: "mistral", modelId: "mistral-small-2603"))
-    let glm52 = try #require(getModel(provider: "mistral", modelId: "zai-glm-5-2"))
+    // The catalog no longer has zai-glm-5-2 (removed upstream). Upstream's own test builds it from the same map.
+    var glm52Map = a3NoneHighLevels
+    glm52Map[.max] = "max"
+    let glm52 = a3MistralModel("zai-glm-5-2", thinkingLevelMap: glm52Map)
     let glm53 = try #require(getModel(provider: "mistral", modelId: "zai-glm-5-3"))
+    let glm54 = try #require(getModel(provider: "mistral", modelId: "zai-glm-5-4"))
     #expect(getSupportedThinkingLevels(small) == [.off, .high])
     #expect(getSupportedThinkingLevels(glm52) == [.off, .high, .max])
     #expect(getSupportedThinkingLevels(glm53) == [.low, .high, .max])
+    #expect(getSupportedThinkingLevels(glm54) == [.low, .high, .max])
 }
 
 private struct A3MistralSSEClient: ProviderHTTPClient {
