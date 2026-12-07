@@ -12,6 +12,8 @@ private struct UpstreamDefaultModelsFixture: Decodable {
 private let unsupportedDefaultModelProviders: Set<String> = [
     // Radius is deferred. Swift has no Radius provider (upstream 9767ba275).
     "radius",
+    // KnownProvider has no case for qwen-token-plan-individual-cn, so its models are not exposed.
+    "qwen-token-plan-individual-cn",
 ]
 
 private func upstreamDefaultModelsFixture() throws -> UpstreamDefaultModelsFixture {

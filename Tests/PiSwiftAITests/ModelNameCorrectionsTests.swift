@@ -13,7 +13,7 @@ private func modelJSONWithoutName(_ model: Model) throws -> String {
 }
 
 @Test func modelNameCorrectionsApplyAndKeepOtherFields() throws {
-    #expect(modelNameCorrections.count == 10)
+    #expect(modelNameCorrections.count == 8)
     for correction in modelNameCorrections {
         let raw = try #require(ModelsData[correction.provider]?[correction.id])
         let model = try #require(getModel(provider: correction.provider, modelId: correction.id))
@@ -52,7 +52,7 @@ private func modelJSONWithoutName(_ model: Model) throws -> String {
 @Test func rollingAliasesKeepUpstreamNames() throws {
     let aliases = [
         ("mistral", "mistral-large-latest"),
-        ("openai", "gpt-5-chat-latest"),
+        ("openai", "chat-latest"),
         ("google", "gemini-flash-latest"),
         ("openrouter", "~anthropic/claude-opus-latest"),
     ]

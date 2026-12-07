@@ -24,8 +24,8 @@ import PiSwiftCodingAgent
         },
         "openai": {
           "modelOverrides": {
-            "gpt-4-turbo": {
-              "name": "Configured GPT-4 Turbo",
+            "gpt-4.1": {
+              "name": "Configured GPT-4.1",
               "inputLimits": {"images": {"maxPerRequest": 3}},
               "promptCache": {"long": 2400}
             }
@@ -45,8 +45,8 @@ import PiSwiftCodingAgent
     #expect(custom.promptCache?.short == 120)
     #expect(custom.promptCache?.long == nil)
 
-    let overridden = try #require(registry.find("openai", "gpt-4-turbo"))
-    #expect(overridden.name == "Configured GPT-4 Turbo")
+    let overridden = try #require(registry.find("openai", "gpt-4.1"))
+    #expect(overridden.name == "Configured GPT-4.1")
     #expect(overridden.inputLimits?.images?.maxPerRequest == 3)
     #expect(overridden.promptCache?.long == 2_400)
     #expect(overridden.promptCache?.short == nil)

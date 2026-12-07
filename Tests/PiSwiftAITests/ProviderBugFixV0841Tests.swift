@@ -78,8 +78,10 @@ private func workOrderModel(
 }
 
 @Test func openRouterAnthropicCacheAdvancesThroughToolResultsAndAliases() throws {
+    // The `~anthropic/*-latest` aliases moved to the Anthropic Messages API (pi-ai 1.5), which has its own
+    // cache handling. The Chat Completions marker logic below still serves other OpenRouter Anthropic models.
     let alias = getModel(provider: .openrouter, modelId: "~anthropic/claude-sonnet-latest")
-    #expect(alias.compat?.cacheControlFormat == .anthropic)
+    #expect(alias.api == .anthropicMessages)
 
     let payload: [String: Any] = [
         "messages": [

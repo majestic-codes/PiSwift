@@ -1,30 +1,30 @@
 {
-  "tag": "v1.4.0",
+  "tag": "v1.8.0",
   "source": "packages/coding-agent/src/core/model-resolver.ts",
   "entries": [
     [
       "amazon-bedrock",
-      "us.anthropic.claude-opus-4-6-v1"
+      "us.anthropic.claude-opus-5-5"
     ],
     [
       "ant-ling",
-      "Ring-2.6-1T"
+      "Ling-3.1-flash"
     ],
     [
       "anthropic",
-      "claude-opus-4-8"
+      "claude-opus-5-5"
     ],
     [
       "openai",
-      "gpt-5.5"
+      "gpt-6.2-sol"
     ],
     [
       "azure",
-      "gpt-5.4"
+      "gpt-6.2-sol"
     ],
     [
       "openai-codex",
-      "gpt-6.1-sol"
+      "gpt-6.2-sol"
     ],
     [
       "radius",
@@ -40,11 +40,11 @@
     ],
     [
       "google",
-      "gemini-3.1-pro-preview"
+      "gemini-4-argon"
     ],
     [
       "google-vertex",
-      "gemini-3.1-pro-preview"
+      "gemini-4-argon"
     ],
     [
       "github-copilot",
@@ -52,11 +52,11 @@
     ],
     [
       "openrouter",
-      "moonshotai/kimi-k2.6"
+      "moonshotai/kimi-k2.7-code"
     ],
     [
       "vercel-ai-gateway",
-      "zai/glm-5.1"
+      "zai/glm-5.3"
     ],
     [
       "xai",
@@ -80,27 +80,27 @@
     ],
     [
       "mistral",
-      "devstral-medium-latest"
+      "mistral-medium-latest"
     ],
     [
       "minimax",
-      "MiniMax-M2.7"
+      "MiniMax-M3"
     ],
     [
       "minimax-cn",
-      "MiniMax-M2.7"
+      "MiniMax-M3"
     ],
     [
       "moonshotai",
-      "kimi-k2.6"
+      "kimi-k2.7-code"
     ],
     [
       "moonshotai-cn",
-      "kimi-k2.6"
+      "kimi-k2.7-code"
     ],
     [
       "huggingface",
-      "moonshotai/Kimi-K2.6"
+      "moonshotai/Kimi-K2.7-Code"
     ],
     [
       "fireworks",
@@ -112,15 +112,15 @@
     ],
     [
       "baseten",
-      "zai-org/GLM-5.2"
+      "zai-org/GLM-5.3"
     ],
     [
       "opencode",
-      "kimi-k2.6"
+      "kimi-k3.1-pro"
     ],
     [
       "opencode-go",
-      "kimi-k3"
+      "kimi-k3.1-pro"
     ],
     [
       "kimi-coding",
@@ -132,22 +132,26 @@
     ],
     [
       "cloudflare-workers-ai",
-      "@cf/moonshotai/kimi-k2.6"
+      "@cf/zai-org/glm-5.3"
     ],
     [
       "cloudflare-ai-gateway",
-      "workers-ai/@cf/moonshotai/kimi-k2.6"
+      "workers-ai/@cf/zai-org/glm-5.3"
     ],
     [
       "qwen-token-plan",
-      "qwen3.7-max"
+      "qwen3.8-max"
     ],
     [
       "qwen-token-plan-cn",
-      "qwen3.7-max"
+      "qwen3.8-max"
     ],
     [
       "qwen-token-plan-individual",
+      "qwen3.8-max"
+    ],
+    [
+      "qwen-token-plan-individual-cn",
       "qwen3.8-max"
     ],
     [

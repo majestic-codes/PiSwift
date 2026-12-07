@@ -4,13 +4,19 @@ import Testing
 
 // Adapted from the v0.84.1...v0.85.0 upstream catalog test changes.
 private let catalog085QwenProviders = ["qwen-token-plan", "qwen-token-plan-cn", "qwen-token-plan-individual"]
-private let catalog085IndividualModels = ["deepseek-v4-flash-0731", "deepseek-v4-pro", "deepseek-v4-pro-0813", "glm-5.2", "qwen3.6-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.8-flash", "qwen3.8-max"]
+// INDIVIDUAL_TEXT_MODELS of qwen-token-plan-models.test.ts at v1.8.0.
+private let catalog085IndividualModels = ["deepseek-v4-flash-0731", "deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017", "glm-5.2", "glm-5.3", "qwen3.6-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.8-flash", "qwen3.8-max", "qwen4-max"]
 
+// Since pi-ai 1.5 the aliases use the Anthropic Messages API with adaptive thinking, so that Claude's earlier
+// thinking is kept after tool calls (pi-ai CHANGELOG, issue #9534). They no longer use Chat Completions
+// with Anthropic cache-control markers.
 @Test(arguments: ["~anthropic/claude-fable-latest", "~anthropic/claude-haiku-latest", "~anthropic/claude-opus-latest", "~anthropic/claude-sonnet-latest"])
-func catalog085OpenRouterLatestAliasesKeepCompletionsCacheControl(_ id: String) throws {
+func catalog085OpenRouterLatestAliasesUseAnthropicMessages(_ id: String) throws {
     let model = try #require(getModel(provider: "openrouter", modelId: id))
-    #expect(model.api == .openAICompletions)
-    #expect(model.compat?.cacheControlFormat == .anthropic)
+    #expect(model.api == .anthropicMessages)
+    #expect(model.baseUrl == "https://openrouter.ai/api")
+    #expect(model.compat?.forceAdaptiveThinking == true)
+    #expect(model.compat?.cacheControlFormat == nil)
 }
 
 @Test func catalog085IndividualTextModelsMatchDocumentedList() throws {
@@ -72,10 +78,12 @@ func catalog085Qwen38SendsXhighEffort(_ provider: String, _ id: String) async th
 @Test(.timeLimit(.minutes(1))) func catalog085NewIndividualDeepSeekEffort() async throws {
     let model = try #require(getModel(provider: "qwen-token-plan-individual", modelId: "deepseek-v4-pro-0813"))
     let map = try #require(model.thinkingLevelMap)
-    for level in [ModelThinkingLevel.minimal, .low, .medium, .xhigh] {
+    for level in [ModelThinkingLevel.minimal, .medium, .xhigh] {
         #expect(map.keys.contains(level))
         #expect((map[level] ?? nil) == nil)
     }
+    // Alibaba lists the low level for this model (LOW_EFFORT_MODEL_IDS in qwen-token-plan-models.test.ts at v1.8.0).
+    #expect((map[.low] ?? nil) == "low")
     #expect((map[.high] ?? nil) == "high")
     #expect((map[.max] ?? nil) == "max")
     let payload = try await catalog085Request(model, effort: .high)
@@ -105,17 +113,18 @@ func catalog085XiaomiReplacesDeprecatedModels(_ name: String) throws {
     for replacement in ["mimo-v2.6-flash", "mimo-v2.6-pro"] { #expect(ids.contains(replacement)) }
 }
 
+// glm-4.6v is gone from the catalog. Same expectations as zai-coding-plan-models.test.ts at v1.8.0 for glm-5.3-flash.
 @Test func catalog085ZaiChinaCodingPlanVision() throws {
-    let model = try #require(getModel(provider: "zai-coding-cn", modelId: "glm-4.6v"))
-    #expect(model.id == "glm-4.6v")
+    let model = try #require(getModel(provider: "zai-coding-cn", modelId: "glm-5.3-flash"))
+    #expect(model.id == "glm-5.3-flash")
     #expect(model.provider == "zai-coding-cn")
     #expect(model.api == .openAICompletions)
     #expect(model.baseUrl == "https://open.bigmodel.cn/api/coding/paas/v4")
     #expect(model.reasoning)
     #expect(model.input == [.text, .image])
-    #expect(model.cost == ModelCost(input: 0.3, output: 0.9, cacheRead: 0.05, cacheWrite: 0))
-    #expect(model.contextWindow == 128_000)
-    #expect(model.maxTokens == 32_768)
+    #expect(model.cost == ModelCost(input: 0.15, output: 0.5, cacheRead: 0.03, cacheWrite: 0))
+    #expect(model.contextWindow == 1_000_000)
+    #expect(model.maxTokens == 131_072)
     #expect(model.compat?.maxTokensField == .maxTokens)
     #expect(model.compat?.thinkingFormat == .zai)
     #expect(model.compat?.zaiToolStream == true)
@@ -134,9 +143,9 @@ func catalog085XiaomiReplacesDeprecatedModels(_ name: String) throws {
 }
 
 @Test func catalog085ZaiCodingPlanWithoutAPICostStaysZero() throws {
-    for provider in ["zai", "zai-coding-cn"] {
-        let id = provider == "zai" ? "glm-5.2-highspeed" : "glm-5.3-highspeed"
-        let model = try #require(getModel(provider: provider, modelId: id))
+    // zai-coding-cn no longer has a model without an API-equivalent price (upstream checks only zai/glm-5.2-highspeed).
+    for id in ["glm-5.2-highspeed", "glm-5.3-highspeed"] {
+        let model = try #require(getModel(provider: "zai", modelId: id))
         #expect(model.cost == ModelCost(input: 0, output: 0, cacheRead: 0, cacheWrite: 0))
     }
 }
