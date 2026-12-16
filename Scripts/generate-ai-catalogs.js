@@ -67,6 +67,8 @@ function loadCatalogs() {
     importedProviderIds.add(providerId);
     // Radius uses the pi-messages gateway and gateway-only model fields. PiSwift has no Radius client.
     if (providerId === "radius") continue;
+    // Google AI Ultra serves its models through the google-interactions API, which PiSwift has not ported.
+    if (providerId === "google-ai-ultra") continue;
     const dataPath = path.resolve(path.dirname(providerPath), dataPathMatch[1]);
     const groups = JSON.parse(fs.readFileSync(dataPath, "utf8"));
     // Upstream flattenModelCatalog takes Object.values(groups), then each group's

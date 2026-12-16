@@ -50,7 +50,7 @@ import PiSwiftAgent
     agent.appendMessage(.system(SystemMessage(content: .text("Custom prompt"))))
     #expect(agent.state.systemPrompt == "Custom prompt")
 
-    let newModel = getModel(provider: .openai, modelId: "gpt-5-mini")
+    let newModel = getModel(provider: .openai, modelId: "gpt-5.4-mini")
     agent.model = newModel
     #expect(agent.state.model.id == newModel.id)
 

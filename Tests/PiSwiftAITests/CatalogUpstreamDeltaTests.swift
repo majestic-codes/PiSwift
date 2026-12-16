@@ -132,7 +132,7 @@ func catalog085XiaomiReplacesDeprecatedModels(_ name: String) throws {
 
 @Test func catalog085ZaiCodingPlanUsesMatchingAPICosts() throws {
     for (provider, id, cost) in [
-        ("zai", "glm-5.2", ModelCost(input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0)),
+        ("zai", "glm-5.4", ModelCost(input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0)),
         ("zai-coding-cn", "glm-5.3-flash", ModelCost(input: 0.15, output: 0.5, cacheRead: 0.03, cacheWrite: 0)),
         ("zai", "glm-5.3", ModelCost(input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0)),
         ("zai-coding-cn", "glm-5.3", ModelCost(input: 1.4, output: 4.4, cacheRead: 0.26, cacheWrite: 0)),
@@ -142,10 +142,11 @@ func catalog085XiaomiReplacesDeprecatedModels(_ name: String) throws {
     }
 }
 
-@Test func catalog085ZaiCodingPlanWithoutAPICostStaysZero() throws {
-    // zai-coding-cn no longer has a model without an API-equivalent price (upstream checks only zai/glm-5.2-highspeed).
-    for id in ["glm-5.2-highspeed", "glm-5.3-highspeed"] {
-        let model = try #require(getModel(provider: "zai", modelId: id))
-        #expect(model.cost == ModelCost(input: 0, output: 0, cacheRead: 0, cacheWrite: 0))
+@Test func catalog085ZaiCodingPlanModelsAllHaveAPICosts() {
+    // v1.10.0: the highspeed models, which had no API-equivalent price, are gone, so every model is priced.
+    for provider in [KnownProvider.zai, .zaiCodingCn] {
+        for model in getModels(provider: provider) {
+            #expect(model.cost.input > 0 && model.cost.output > 0, "\(provider.rawValue)/\(model.id)")
+        }
     }
 }

@@ -305,7 +305,7 @@ private let providerModels_classifier_openrouter: [String: ClassifierModel] = [
         baseUrl: "https://openrouter.ai/api/v1",
         input: [.text, .image],
         cost: ModelCost(input: 0.035, output: 0, cacheRead: 0, cacheWrite: 0),
-        contextWindow: 16384,
+        contextWindow: 131072,
         compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
     ),
     "baseten/joey-1": ClassifierModel(
@@ -350,6 +350,17 @@ private let providerModels_classifier_openrouter: [String: ClassifierModel] = [
         input: [.text, .image],
         cost: ModelCost(input: 0.192, output: 0, cacheRead: 0, cacheWrite: 0),
         contextWindow: 65537,
+        compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
+    ),
+    "cloudflare/clef-2": ClassifierModel(
+        id: "cloudflare/clef-2",
+        name: "Cloudflare: Clef 2",
+        api: .typesafeSystemOne,
+        provider: "openrouter",
+        baseUrl: "https://openrouter.ai/api/v1",
+        input: [.text, .image],
+        cost: ModelCost(input: 0.24, output: 0, cacheRead: 0, cacheWrite: 0),
+        contextWindow: 65536,
         compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
     ),
     "cloudflare/clef-flash": ClassifierModel(
@@ -440,17 +451,6 @@ private let providerModels_classifier_openrouter: [String: ClassifierModel] = [
         contextWindow: 65536,
         compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
     ),
-    "liquid/d1.2-ultra": ClassifierModel(
-        id: "liquid/d1.2-ultra",
-        name: "LiquidAI: d1.2-ultra",
-        api: .typesafeSystemOne,
-        provider: "openrouter",
-        baseUrl: "https://openrouter.ai/api/v1",
-        input: [.text, .image],
-        cost: ModelCost(input: 0.042, output: 0, cacheRead: 0, cacheWrite: 0),
-        contextWindow: 65536,
-        compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
-    ),
     "liquid/d1.3-ultra": ClassifierModel(
         id: "liquid/d1.3-ultra",
         name: "LiquidAI: d1.3-ultra",
@@ -484,6 +484,17 @@ private let providerModels_classifier_openrouter: [String: ClassifierModel] = [
         contextWindow: 32768,
         compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
     ),
+    "morph/prism": ClassifierModel(
+        id: "morph/prism",
+        name: "Morph: Prism",
+        api: .typesafeSystemOne,
+        provider: "openrouter",
+        baseUrl: "https://openrouter.ai/api/v1",
+        input: [.text],
+        cost: ModelCost(input: 0.042, output: 0, cacheRead: 0, cacheWrite: 0),
+        contextWindow: 16384,
+        compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
+    ),
     "morph/reflex": ClassifierModel(
         id: "morph/reflex",
         name: "Morph: Reflex",
@@ -509,6 +520,17 @@ private let providerModels_classifier_openrouter: [String: ClassifierModel] = [
     "nace-ai/drex-max-finance": ClassifierModel(
         id: "nace-ai/drex-max-finance",
         name: "Nace.AI: Drex Max Finance",
+        api: .typesafeSystemOne,
+        provider: "openrouter",
+        baseUrl: "https://openrouter.ai/api/v1",
+        input: [.text, .image],
+        cost: ModelCost(input: 0.06, output: 0, cacheRead: 0.06, cacheWrite: 0),
+        contextWindow: 262144,
+        compat: SystemOneCompat(imageInput: .stateImageURLs, sendImageOptInHeader: false)
+    ),
+    "nace-ai/drex-max-v2": ClassifierModel(
+        id: "nace-ai/drex-max-v2",
+        name: "Nace.AI: Drex Max v2",
         api: .typesafeSystemOne,
         provider: "openrouter",
         baseUrl: "https://openrouter.ai/api/v1",
@@ -969,6 +991,16 @@ private let providerModels_classifier_vercel_ai_gateway: [String: ClassifierMode
         cost: ModelCost(input: 0.04, output: 0, cacheRead: 0, cacheWrite: 0),
         contextWindow: 262144
     ),
+    "nace-ai/drex-max-v2": ClassifierModel(
+        id: "nace-ai/drex-max-v2",
+        name: "Drex Max v2",
+        api: .typesafeSystemOne,
+        provider: "vercel-ai-gateway",
+        baseUrl: "https://ai-gateway.vercel.sh/typesafe/v1",
+        input: [.text],
+        cost: ModelCost(input: 0.04, output: 0, cacheRead: 0, cacheWrite: 0),
+        contextWindow: 262144
+    ),
     "openai/gpt-6-luna-decisions": ClassifierModel(
         id: "openai/gpt-6-luna-decisions",
         name: "GPT-6 Luna Decisions",
@@ -1039,14 +1071,14 @@ private let providerModels_classifier_vercel_ai_gateway: [String: ClassifierMode
         cost: ModelCost(input: 0.05, output: 0, cacheRead: 0, cacheWrite: 0),
         contextWindow: 4096
     ),
-    "subquadratic/subq-snap-1.2": ClassifierModel(
-        id: "subquadratic/subq-snap-1.2",
-        name: "SubQ Snap 1.2",
+    "subquadratic/subq-snap-1.3": ClassifierModel(
+        id: "subquadratic/subq-snap-1.3",
+        name: "SubQ Snap 1.3",
         api: .typesafeSystemOne,
         provider: "vercel-ai-gateway",
         baseUrl: "https://ai-gateway.vercel.sh/typesafe/v1",
         input: [.text],
-        cost: ModelCost(input: 0.04, output: 0, cacheRead: 0, cacheWrite: 0),
+        cost: ModelCost(input: 0, output: 0, cacheRead: 0, cacheWrite: 0),
         contextWindow: 393216
     ),
     "typesafe-ai/jev": ClassifierModel(

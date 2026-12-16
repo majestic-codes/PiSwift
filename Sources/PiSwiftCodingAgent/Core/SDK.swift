@@ -267,8 +267,9 @@ private func writeStderr(_ message: String) {
 }
 
 package let defaultModelPerProvider: [(KnownProvider, String)] = [
-    // Mirrors upstream v1.8.0 (packages/coding-agent/src/core/model-resolver.ts). Upstream entries for radius and
-    // qwen-token-plan-individual-cn are left out, because KnownProvider has no case for those providers.
+    // Mirrors upstream v1.10.0 (packages/coding-agent/src/core/model-resolver.ts). Upstream entries for radius,
+    // google-ai-ultra and qwen-token-plan-individual-cn are left out, because KnownProvider has no case for those
+    // providers.
     (.amazonBedrock, "us.anthropic.claude-opus-5-5"),
     (.antLing, "Ling-3.1-flash"),
     (.anthropic, "claude-opus-5-5"),

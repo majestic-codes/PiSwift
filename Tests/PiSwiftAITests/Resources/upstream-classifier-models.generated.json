@@ -761,7 +761,7 @@
         "imageInput": "state-image-urls",
         "sendImageOptInHeader": false
       },
-      "contextWindow": 16384,
+      "contextWindow": 131072,
       "cost": {
         "cacheRead": 0,
         "cacheWrite": 0,
@@ -866,6 +866,29 @@
         "image"
       ],
       "name": "Cloudflare: Clef",
+      "provider": "openrouter",
+      "type": "classifier"
+    },
+    "cloudflare/clef-2": {
+      "api": "typesafe-system-one",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "compat": {
+        "imageInput": "state-image-urls",
+        "sendImageOptInHeader": false
+      },
+      "contextWindow": 65536,
+      "cost": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0.24,
+        "output": 0
+      },
+      "id": "cloudflare/clef-2",
+      "input": [
+        "text",
+        "image"
+      ],
+      "name": "Cloudflare: Clef 2",
       "provider": "openrouter",
       "type": "classifier"
     },
@@ -1052,29 +1075,6 @@
       "provider": "openrouter",
       "type": "classifier"
     },
-    "liquid/d1.2-ultra": {
-      "api": "typesafe-system-one",
-      "baseUrl": "https://openrouter.ai/api/v1",
-      "compat": {
-        "imageInput": "state-image-urls",
-        "sendImageOptInHeader": false
-      },
-      "contextWindow": 65536,
-      "cost": {
-        "cacheRead": 0,
-        "cacheWrite": 0,
-        "input": 0.042,
-        "output": 0
-      },
-      "id": "liquid/d1.2-ultra",
-      "input": [
-        "text",
-        "image"
-      ],
-      "name": "LiquidAI: d1.2-ultra",
-      "provider": "openrouter",
-      "type": "classifier"
-    },
     "liquid/d1.3-ultra": {
       "api": "typesafe-system-one",
       "baseUrl": "https://openrouter.ai/api/v1",
@@ -1140,6 +1140,28 @@
         "image"
       ],
       "name": "Microsoft: Microsoft-Decision-1.1",
+      "provider": "openrouter",
+      "type": "classifier"
+    },
+    "morph/prism": {
+      "api": "typesafe-system-one",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "compat": {
+        "imageInput": "state-image-urls",
+        "sendImageOptInHeader": false
+      },
+      "contextWindow": 16384,
+      "cost": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0.042,
+        "output": 0
+      },
+      "id": "morph/prism",
+      "input": [
+        "text"
+      ],
+      "name": "Morph: Prism",
       "provider": "openrouter",
       "type": "classifier"
     },
@@ -1209,6 +1231,29 @@
         "image"
       ],
       "name": "Nace.AI: Drex Max Finance",
+      "provider": "openrouter",
+      "type": "classifier"
+    },
+    "nace-ai/drex-max-v2": {
+      "api": "typesafe-system-one",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "compat": {
+        "imageInput": "state-image-urls",
+        "sendImageOptInHeader": false
+      },
+      "contextWindow": 262144,
+      "cost": {
+        "cacheRead": 0.06,
+        "cacheWrite": 0,
+        "input": 0.06,
+        "output": 0
+      },
+      "id": "nace-ai/drex-max-v2",
+      "input": [
+        "text",
+        "image"
+      ],
+      "name": "Nace.AI: Drex Max v2",
       "provider": "openrouter",
       "type": "classifier"
     },
@@ -1932,6 +1977,24 @@
       "provider": "vercel-ai-gateway",
       "type": "classifier"
     },
+    "nace-ai/drex-max-v2": {
+      "api": "typesafe-system-one",
+      "baseUrl": "https://ai-gateway.vercel.sh/typesafe/v1",
+      "contextWindow": 262144,
+      "cost": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0.04,
+        "output": 0
+      },
+      "id": "nace-ai/drex-max-v2",
+      "input": [
+        "text"
+      ],
+      "name": "Drex Max v2",
+      "provider": "vercel-ai-gateway",
+      "type": "classifier"
+    },
     "openai/gpt-6-luna-decisions": {
       "api": "typesafe-system-one",
       "baseUrl": "https://ai-gateway.vercel.sh/typesafe/v1",
@@ -2058,21 +2121,21 @@
       "provider": "vercel-ai-gateway",
       "type": "classifier"
     },
-    "subquadratic/subq-snap-1.2": {
+    "subquadratic/subq-snap-1.3": {
       "api": "typesafe-system-one",
       "baseUrl": "https://ai-gateway.vercel.sh/typesafe/v1",
       "contextWindow": 393216,
       "cost": {
         "cacheRead": 0,
         "cacheWrite": 0,
-        "input": 0.04,
+        "input": 0,
         "output": 0
       },
-      "id": "subquadratic/subq-snap-1.2",
+      "id": "subquadratic/subq-snap-1.3",
       "input": [
         "text"
       ],
-      "name": "SubQ Snap 1.2",
+      "name": "SubQ Snap 1.3",
       "provider": "vercel-ai-gateway",
       "type": "classifier"
     },
