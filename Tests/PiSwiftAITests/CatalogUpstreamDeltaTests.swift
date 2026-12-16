@@ -145,7 +145,9 @@ func catalog085XiaomiReplacesDeprecatedModels(_ name: String) throws {
 @Test func catalog085ZaiCodingPlanModelsAllHaveAPICosts() {
     // v1.10.0: the highspeed models, which had no API-equivalent price, are gone, so every model is priced.
     for provider in [KnownProvider.zai, .zaiCodingCn] {
-        for model in getModels(provider: provider) {
+        let models = getModels(provider: provider)
+        #expect(!models.isEmpty, "\(provider.rawValue)")
+        for model in models {
             #expect(model.cost.input > 0 && model.cost.output > 0, "\(provider.rawValue)/\(model.id)")
         }
     }

@@ -30,10 +30,15 @@ func catalogV1100Gpt63AstraHasOfficialMetadata(_ provider: String, _ contextWind
     #expect(model.contextWindow == contextWindow)
 }
 
-@Test func catalogV1100Gpt63AstraHasLongContextTierOnOpenAI() throws {
-    let model = try #require(getModel(provider: "openai", modelId: "gpt-6.3-astra"))
+@Test(arguments: ["openai", "cloudflare-ai-gateway"])
+func catalogV1100Gpt63AstraHasLongContextTier(_ provider: String) throws {
+    let model = try #require(getModel(provider: provider, modelId: "gpt-6.3-astra"))
     let tier = try #require(model.cost.tiers?.first)
     #expect(tier.inputTokensAbove == 272_000)
+    #expect(tier.input == 16)
+    #expect(tier.output == 60)
+    #expect(tier.cacheRead == 0.8)
+    #expect(tier.cacheWrite == 20)
 }
 
 @Test func catalogV1100GoogleAIUltraIsLeftOut() {
