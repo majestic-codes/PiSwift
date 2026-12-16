@@ -14,6 +14,8 @@ private let unsupportedDefaultModelProviders: Set<String> = [
     "radius",
     // KnownProvider has no case for qwen-token-plan-individual-cn, so its models are not exposed.
     "qwen-token-plan-individual-cn",
+    // PiSwift has no google-interactions API, so the google-ai-ultra provider is left out.
+    "google-ai-ultra",
 ]
 
 private func upstreamDefaultModelsFixture() throws -> UpstreamDefaultModelsFixture {

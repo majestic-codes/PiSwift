@@ -1864,7 +1864,7 @@ private func runCodexSessionRequest(
     guard RUN_OPENAI_TESTS, ProcessInfo.processInfo.environment["OPENAI_API_KEY"] != nil else {
         return
     }
-    let model = getModel(provider: .openai, modelId: "gpt-5-mini")
+    let model = getModel(provider: .openai, modelId: "gpt-5.4-mini")
     let context = Context(messages: [.user(UserMessage(content: .text("Return the word ok.")))])
     let response = try await complete(model: model, context: context)
     #expect(!response.content.isEmpty)
@@ -5137,7 +5137,7 @@ struct ApiRegistryTests {
         )
         registerApiProvider(custom, sourceId: "test-stream-dispatch")
 
-        let baseModel = getModel(provider: .openai, modelId: "gpt-5-mini")
+        let baseModel = getModel(provider: .openai, modelId: "gpt-5.4-mini")
         let model = Model(
             id: baseModel.id,
             name: baseModel.name,
@@ -6507,10 +6507,10 @@ struct ApiRegistryTests {
     #expect(getProviders().count == 40)
     #expect(!getProviders().contains(.typesafe))
     #expect(getBuiltinProviders().contains(.typesafe))
-    // v1.8.0 catalog: 1626 models in 42 providers. The 13 models of qwen-token-plan-individual-cn are not listed
+    // v1.10.0 catalog: 1652 models in 42 providers. The 13 models of qwen-token-plan-individual-cn are not listed
     // because KnownProvider has no case for it.
-    #expect(allModels.count == 1613)
-    #expect(compared == 1626)
+    #expect(allModels.count == 1639)
+    #expect(compared == 1652)
     #expect(getProviders().contains(.antLing))
     #expect(getProviders().contains(.nvidia))
     #expect(getProviders().contains(.moonshotai))
@@ -6569,8 +6569,8 @@ struct ApiRegistryTests {
     let providers = getImageProviders()
     let models = getImageModels(provider: .openrouter)
     #expect(providers == [.openrouter])
-    #expect(models.count == 12) // v1.8.0 catalog: the 12 openrouter-chat-images models. The 56 /images models are left out.
-    #expect(compared == 12) // v1.8.0 catalog
+    #expect(models.count == 19) // v1.10.0 catalog: the openrouter-chat-images models. The /images models are left out.
+    #expect(compared == 19) // v1.10.0 catalog
 
     let model = getImageModel(provider: .openrouter, modelId: "google/gemini-3-pro-image-preview")
     #expect(model.api == .openrouterImages)
@@ -6585,7 +6585,7 @@ struct ApiRegistryTests {
     #expect(Set(ClassifierModelsData.keys) == Set(upstream.keys))
     #expect(ClassifierModelsData.mapValues(\.count) == [
         "baseten": 5, "cloudflare-workers-ai": 5, "github-copilot": 2, "openai": 1, "opencode": 5,
-        "opencode-go": 3, "openrouter": 48, "typesafe": 1, "vercel-ai-gateway": 27,
+        "opencode-go": 3, "openrouter": 50, "typesafe": 1, "vercel-ai-gateway": 28,
     ])
     #expect(Set(ClassifierModelsData["cloudflare-workers-ai"]?.keys.map { $0 } ?? []) == Set([
         "@cf/cloudflare/clef", "@cf/cloudflare/clef-flash", "@cf/cloudflare/clef-omni",
@@ -6624,7 +6624,7 @@ struct ApiRegistryTests {
             compared += 1
         }
     }
-    #expect(compared == 97) // v1.8.0 catalog
+    #expect(compared == 100) // v1.10.0 catalog
     #expect(getClassifierModel(provider: "typesafe", modelId: "jev-latest")?.api == .typesafeSystemOne)
     #expect(getClassifierModel(provider: "cloudflare-workers-ai", modelId: "typesafe/jev")?.contextWindow == 32000)
 }

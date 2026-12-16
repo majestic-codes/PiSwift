@@ -192,6 +192,38 @@
       "provider": "openrouter",
       "type": "image"
     },
+    "google/gemini-3.1-flash-lite-image:batch": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 0.0125,
+        "cacheWrite": 0,
+        "input": 0.125,
+        "output": 0.75
+      },
+      "id": "google/gemini-3.1-flash-lite-image:batch",
+      "input": [
+        "image",
+        "text"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "Google: Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image) (batch)",
+      "output": [
+        "image",
+        "text"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
     "google/gemini-nano-banana-2.1": {
       "api": "openrouter-images",
       "baseUrl": "https://openrouter.ai/api/v1",
@@ -224,16 +256,16 @@
       "provider": "openrouter",
       "type": "image"
     },
-    "openai/gpt-5-image": {
+    "google/gemini-nano-banana-2.1:batch": {
       "api": "openrouter-images",
       "baseUrl": "https://openrouter.ai/api/v1",
       "cost": {
-        "cacheRead": 1.25,
+        "cacheRead": 0.075,
         "cacheWrite": 0,
-        "input": 10,
-        "output": 10
+        "input": 0.75,
+        "output": 3.75
       },
-      "id": "openai/gpt-5-image",
+      "id": "google/gemini-nano-banana-2.1:batch",
       "input": [
         "image",
         "text"
@@ -248,7 +280,39 @@
           }
         }
       },
-      "name": "OpenAI: GPT-5 Image",
+      "name": "Google: Nano Banana 2.1 (batch)",
+      "output": [
+        "image",
+        "text"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
+    "google/gemini-nano-banana-3": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 1.5,
+        "output": 7.5
+      },
+      "id": "google/gemini-nano-banana-3",
+      "input": [
+        "image",
+        "text"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "Google: Nano Banana 3",
       "output": [
         "image",
         "text"
@@ -284,6 +348,130 @@
       "output": [
         "image",
         "text"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
+    "openai/gpt-image-2.5-flare:batch": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 1,
+        "cacheWrite": 4,
+        "input": 4,
+        "output": 4
+      },
+      "id": "openai/gpt-image-2.5-flare:batch",
+      "input": [
+        "text",
+        "image"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "OpenAI: GPT Image 2.5 Flare (batch)",
+      "output": [
+        "image"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
+    "openai/gpt-image-2.5-sunburst:batch": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 1,
+        "cacheWrite": 4,
+        "input": 4,
+        "output": 4
+      },
+      "id": "openai/gpt-image-2.5-sunburst:batch",
+      "input": [
+        "text",
+        "image"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "OpenAI: GPT Image 2.5 Sunburst (batch)",
+      "output": [
+        "image"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
+    "openai/gpt-image-2.6-flare:batch": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 1,
+        "cacheWrite": 5,
+        "input": 4,
+        "output": 4
+      },
+      "id": "openai/gpt-image-2.6-flare:batch",
+      "input": [
+        "text",
+        "image"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "OpenAI: GPT Image 2.6 Flare (batch)",
+      "output": [
+        "image"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
+    "openai/gpt-image-2.6-sunburst:batch": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 1,
+        "cacheWrite": 5,
+        "input": 4,
+        "output": 4
+      },
+      "id": "openai/gpt-image-2.6-sunburst:batch",
+      "input": [
+        "text",
+        "image"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "OpenAI: GPT Image 2.6 Sunburst (batch)",
+      "output": [
+        "image"
       ],
       "provider": "openrouter",
       "type": "image"
@@ -379,6 +567,37 @@
       "name": "Auto Code",
       "output": [
         "text",
+        "image"
+      ],
+      "provider": "openrouter",
+      "type": "image"
+    },
+    "x-ai/grok-imagine-image-2.0:batch": {
+      "api": "openrouter-images",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "cost": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0
+      },
+      "id": "x-ai/grok-imagine-image-2.0:batch",
+      "input": [
+        "text",
+        "image"
+      ],
+      "inputLimits": {
+        "images": {
+          "resize": {
+            "jpegQuality": 80,
+            "maxBytes": 4718592,
+            "maxHeight": 2000,
+            "maxWidth": 2000
+          }
+        }
+      },
+      "name": "xAI: Grok Imagine Image 2.0 (batch)",
+      "output": [
         "image"
       ],
       "provider": "openrouter",

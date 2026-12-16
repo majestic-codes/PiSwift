@@ -158,8 +158,8 @@ struct K1CatalogV101Tests {
     }
 
     @Test func generationTimestampAndProviderCount() {
-        // Last-Modified of the pinned pi.dev catalog revision, 2026-12-03T11:57:12Z. The hydrated data has no time of its own.
-        #expect(builtinModelDataGeneratedAt == 1_796_299_032)
+        // Last-Modified of the pinned pi.dev catalog revision, 2026-12-15T09:49:42Z. The hydrated data has no time of its own.
+        #expect(builtinModelDataGeneratedAt == 1_797_328_182)
         #expect(ModelsData.count == 42)
         #expect(getProviders().count == 40)
         #expect(ClassifierModelsData.count == 9)
